@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart AI Traffic Management</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header><div><div class="eyebrow">INTELLIGENT TRANSPORT SYSTEM</div><h1>Smart AI Traffic Management</h1><p>Four-camera adaptive intersection monitoring · Local simulation</p></div><div class="live"><i></i> SYSTEM ONLINE</div></header>
+<main>
+<section class="toolbar panel">
+  <div><label>CONTROL MODE</label><div class="buttonrow"><button onclick="setMode('adaptive')" id="adaptiveBtn" class="active">Adaptive AI</button><button onclick="setMode('fixed')" id="fixedBtn">Fixed Time</button></div></div>
+  <div><label>FOUR-CAMERA SAMPLE INPUT</label><div class="buttonrow"><button onclick="startVideo('sample')">Start All 4 Cameras</button><button class="muted" onclick="stopVideo()">Stop All</button></div></div>
+  <div><label>EMERGENCY PRIORITY DEMO</label><div class="buttonrow"><select id="approach"><option value="north">North</option><option value="east">East</option><option value="south">South</option><option value="west">West</option></select><button class="warning" onclick="emergency()">Request Priority</button><button class="muted" onclick="violationDemo()">Log Violation Demo</button></div></div>
+</section>
+<div id="message" class="notice">Simulation only. Use four separate camera videos. Do not connect this prototype to public-road traffic signals.</div>
+<section class="panel camera-panel">
+  <div class="sectionhead"><div><label>INDEPENDENT APPROACH CAMERAS</label><h2>Live AI Detection — North, East, South and West</h2></div><span id="aiStatus" class="pill">Checking AI…</span></div>
+  <div class="camera-grid">
+    {% for approach in ['north','east','south','west'] %}
+    <article class="camera-card">
+      <div class="camera-title"><strong>{{ approach|upper }} CAMERA</strong><span>Vehicles: <b id="count-{{ approach }}">0</b></span></div>
+      <img id="feed-{{ approach }}" src="" alt="{{ approach }} camera feed will appear after starting all cameras">
+      <div class="camera-meta"><span>PCU density: <b id="density-{{ approach }}">0</b></span><span>Green allocation: <b id="green-{{ approach }}">30s</b></span></div>
+      <small id="detail-{{ approach }}">car: 0 · motorcycle: 0 · bus: 0 · truck: 0</small>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="hint">Each video file is treated as its own approach camera. Vehicle counts are not copied or divided between directions.</p>
+</section>
+<section class="panel intersection-panel">
+  <div class="sectionhead"><div><label>INTERSECTION</label><h2>Adaptive Signal Status</h2></div><span id="modeTag" class="pill">ADAPTIVE</span></div>
+  <div class="intersection"><div class="road horizontal"></div><div class="road vertical"></div>
+    <div class="signal north"><b>N</b><span id="north" class="lamp"></span></div><div class="signal east"><b>E</b><span id="east" class="lamp"></span></div>
+    <div class="signal south"><b>S</b><span id="south" class="lamp"></span></div><div class="signal west"><b>W</b><span id="west" class="lamp"></span></div><div class="center">AI<br>JUNCTION</div>
+  </div><div class="activephase">Active approach: <strong id="active">NORTH</strong> · <span id="remaining">--</span>s remaining</div>
+</section>
+<section class="stats">
+ <div class="panel stat"><label>VEHICLE OBSERVATIONS</label><strong id="observations">0</strong><small>Saved across processed camera frames</small></div>
+ <div class="panel stat"><label>DATA SAMPLES</label><strong id="samples">0</strong><small>Saved to SQLite</small></div>
+ <div class="panel stat"><label>AVERAGE DENSITY</label><strong id="density">0</strong><small>PCU-inspired estimate</small></div>
+ <div class="panel stat"><label>LOGGED EVENTS</label><strong id="eventsCount">0</strong><small>Priority and system events</small></div>
+</section>
+<section class="grid">
+ <article class="panel"><div class="sectionhead"><div><label>COMBINED VEHICLE COUNT</label><h2>All Four Approaches</h2></div></div><div class="counts"><div>Cars <b id="cars">0</b></div><div>Motorcycles <b id="motorcycles">0</b></div><div>Buses <b id="buses">0</b></div><div>Trucks <b id="trucks">0</b></div></div><canvas id="countChart"></canvas></article>
+ <article class="panel"><div class="sectionhead"><div><label>ADAPTIVE CONTROLLER</label><h2>Demand by Direction</h2></div></div><canvas id="densityChart"></canvas><p class="hint">Green allocation is recalculated from smoothed PCU demand. The next phase selects the highest waiting demand.</p></article>
+</section>
+<section class="panel"><div class="sectionhead"><div><label>EVENT MONITOR</label><h2>Recent Activity</h2></div><a href="/reports/traffic.csv">Download CSV report ↗</a></div><div id="eventList" class="eventlist">No events yet.</div></section>
+<footer>Smart AI Traffic Management · Flask + OpenCV + YOLO + SQLite · Four independent sample camera streams</footer>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

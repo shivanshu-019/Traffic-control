@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+data/*.db
+data/*.csv
+data/*.mp4
+yolov8n.pt

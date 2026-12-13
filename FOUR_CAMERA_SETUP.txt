@@ -1,0 +1,16 @@
+FOUR-CAMERA SAMPLE VIDEO SETUP
+
+Place four separate MP4 videos in this project's data folder, named exactly:
+  data/north.mp4
+  data/east.mp4
+  data/south.mp4
+  data/west.mp4
+
+Each file must show traffic approaching the same simulated junction from its named approach.
+The application opens all four files independently, runs YOLO on each stream, counts vehicles per approach, estimates PCU demand, and updates the simulated signal controller.
+
+Do not use one ordinary road video for all four filenames: that would not represent four independent approaches or produce valid directional counts. Use four camera recordings or four suitable approach-view sample clips.
+
+The pretrained YOLO COCO model detects car, motorcycle, bus and truck. It does not provide dedicated ambulance, fire-engine or auto-rickshaw classes without a separately trained model.
+
+This is a local software simulation only. Do not connect it to real public-road traffic signals.
